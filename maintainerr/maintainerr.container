@@ -7,7 +7,7 @@ After=local-fs.target
 [Container]
 ContainerName=maintainerr
 
-Image=ghcr.io/jorenn92/maintainerr:latest
+Image=ghcr.io/maintainerr/maintainerr:latest
 
 AutoUpdate=registry
 
