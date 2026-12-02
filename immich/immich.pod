@@ -6,3 +6,5 @@ After=network-online.target
 PodName=immich
 PublishPort=2283:2283
 Network=immich.network
+# Shared network with Traefik (web address labels are on the app's .container).
+Network=proxy.network

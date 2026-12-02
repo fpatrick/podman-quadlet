@@ -14,7 +14,7 @@ EnvironmentFile=miniflux.env
 #Environment=POSTGRES_PASSWORD=SECRET
 #Environment=POSTGRES_DB=SECRET
 
-Volume=/var/opt/containers/miniflux-db:/var/lib/postgresql/data:Z
+Volume=/srv/containers/miniflux-db:/var/lib/postgresql/data
 
 Network=rss.network
 

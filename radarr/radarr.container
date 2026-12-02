@@ -5,8 +5,10 @@ After=network-online.target
 After=local-fs.target
 
 [Container]
+# Fixed name, so the other arr apps reach it as "radarr" (was commented out).
 ContainerName=radarr
 
+# Official hotio image; the unit can't load without it (was commented out, fixed 2026-11-29).
 Image=ghcr.io/hotio/radarr
 
 AutoUpdate=registry
@@ -14,10 +16,10 @@ AutoUpdate=registry
 Environment=PUID=500
 Environment=PGID=500
 
-Volume=/var/opt/containers/radarr:/config:Z
-Volume=/var/mnt/data/usenet:/data/usenet
-Volume=/var/mnt/data/movies:/data/movies
-Volume=/var/mnt/data/kidsmovies:/data/kidsmovies
+Volume=/srv/containers/radarr:/config
+Volume=/mnt/data/usenet:/data/usenet
+Volume=/mnt/data/movies:/data/movies
+Volume=/mnt/data/kidsmovies:/data/kidsmovies
 
 
 Network=arr.network
@@ -27,8 +29,15 @@ PublishPort=7878:7878
 Label=homepage.group=Media
 Label=homepage.name=Radarr
 Label=homepage.icon=radarr.png
-Label=homepage.href=http://10.0.0.3:7878
+Label=homepage.href=http://SERVER_IP:7878
 Label=homepage.description="Automate Movies"
+
+# Web address https://radarr.home.example.com (Traefik): shared proxy network + these labels.
+# web.name = first part of the address; port = the app's port inside the container.
+Network=proxy.network
+Label=traefik.enable=true
+Label=web.name=radarr
+Label=traefik.http.services.radarr.loadbalancer.server.port=7878
 
 [Service]
 Restart=on-failure
@@ -36,4 +45,3 @@ TimeoutStartSec=90
 
 [Install]
 WantedBy=default.target
-

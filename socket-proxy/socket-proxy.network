@@ -1,0 +1,7 @@
+# Private network: homepage + Traefik <-> socket-proxy only.
+# Internal = no route to the internet or LAN; Podman picks the subnet.
+[Network]
+# Isolated: containers here can't reach other container networks (incl. their published ports).
+Options=isolate=true
+NetworkName=socket-proxy
+Internal=true

@@ -17,26 +17,34 @@ EnvironmentFile=plex.env
 #Environment=PLEX_CLAIM=SECRET
 Environment=PLEX_UID=500
 Environment=PLEX_GID=500
-Environment=ADVERTISE_IP=http://10.0.0.3:32400/
+Environment=ADVERTISE_IP=http://SERVER_IP:32400/
 Environment=ALLOWED_NETWORKS=10.0.0.0/24,172.0.0.0/24
 
-Volume=/var/opt/containers/plex:/config:Z
-Volume=/var/mnt/data/movies:/movies
-Volume=/var/mnt/data/kidsmovies:/kid-movies
-Volume=/var/mnt/media/tvshows:/tvshows
-Volume=/var/mnt/media/kidstv:/kidstv
-Volume=/var/mnt/media/fanedits:/fan-edit-movies
-Volume=/var/mnt/media/faneditshows:/fan-edit-tv
-Volume=/var/mnt/media/transcode:/transcode
-Volume=/var/mnt/media/music:/music
+Volume=/srv/containers/plex:/config
+Volume=/mnt/data/movies:/movies
+Volume=/mnt/data/kidsmovies:/kid-movies
+Volume=/mnt/media/tvshows:/tvshows
+Volume=/mnt/media/animes:/animes
+Volume=/mnt/media/kidstv:/kidstv
+Volume=/mnt/media/fanedits:/fan-edit-movies
+Volume=/mnt/media/faneditshows:/fan-edit-tv
+Volume=/mnt/media/transcode:/transcode
+Volume=/mnt/media/music:/music
 
+# Intel iGPU (passed to VM 105) for hardware transcoding (Plex Pass: Settings > Transcoder)
 AddDevice=/dev/dri
 
 Label=homepage.group=Media
 Label=homepage.name=Plex
 Label=homepage.icon=plex.png
-Label=homepage.href=http://10.0.0.3:32400/web/
+Label=homepage.href=http://SERVER_IP:32400/web/
 Label=homepage.description="Stream Media"
+
+# Web address https://plex.home.example.com (Traefik). The pod joins the proxy network (plex.pod).
+# web.name = first part of the address; port = the app's port inside the container.
+Label=traefik.enable=true
+Label=web.name=plex
+Label=traefik.http.services.plex.loadbalancer.server.port=32400
 
 [Service]
 Restart=on-failure
@@ -44,5 +52,3 @@ TimeoutStartSec=90
 
 [Install]
 WantedBy=default.target
-
-

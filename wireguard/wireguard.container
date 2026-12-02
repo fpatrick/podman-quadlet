@@ -15,7 +15,7 @@ Environment=SERVERPORT=55127
 # Environment=PEERS=2
 # Environment=PEERDNS=auto
 
-Volume=/var/opt/containers/wireguard:/config:Z
+Volume=/srv/containers/wireguard:/config
 
 Network=wireguard.network
 PublishPort=55127:55127/udp

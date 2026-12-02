@@ -7,7 +7,7 @@ Description=Media
 ContainerName=immich-server
 
 # Remember to update immich-ml with same version
-Image=ghcr.io/immich-app/immich-server:v2.5.2
+Image=ghcr.io/immich-app/immich-server:v3.3.6
 
 Pod=immich.pod
 
@@ -17,14 +17,23 @@ EnvironmentFile=immich.env
 Environment=DB_HOSTNAME=immich-db
 Environment=REDIS_HOSTNAME=redis
 
-Volume=/var/mnt/photos/immich:/usr/src/app/upload:z
+# Intel iGPU (passed to VM 105) for hardware video transcoding (Immich: Admin > Video Transcoding > Quick Sync)
+AddDevice=/dev/dri
+
+Volume=/mnt/photos/immich:/usr/src/app/upload
 # Volume=/etc/localtime:/etc/localtime:ro,z
 
 Label=homepage.group=Media
 Label=homepage.name=Immich
 Label=homepage.icon=immich.png
-Label=homepage.href=http://10.0.0.3:2283
-Label=homepage.description='Local Media'
+Label=homepage.href=http://SERVER_IP:2283
+Label=homepage.description="Local Media"
+
+# Web address https://immich.home.example.com (Traefik). The pod joins the proxy network (immich.pod).
+# web.name = first part of the address; port = the app's port inside the container.
+Label=traefik.enable=true
+Label=web.name=immich
+Label=traefik.http.services.immich-server.loadbalancer.server.port=2283
 
 [Service]
 Restart=on-failure

@@ -14,8 +14,8 @@ AutoUpdate=registry
 Environment=WG_HOST=YOURDOMAIN
 Environment=WG_ALLOWED_IPS=10.0.0.0/8
 
-Volume=/var/opt/containers/wg-easy:/etc/wireguard:Z
-Volume=/lib/modules:/lib/modules:ro
+Volume=/srv/containers/wg-easy:/etc/wireguard
+Volume=/run/booted-system/kernel-modules/lib/modules:/lib/modules:ro
 
 Network=wireguard.network
 

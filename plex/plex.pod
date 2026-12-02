@@ -18,3 +18,5 @@ PublishPort=32469:32469/tcp
 PublishPort=8181:8181
 
 Network=arr.network
+# Shared network with Traefik (web address labels are on the app's .container).
+Network=proxy.network

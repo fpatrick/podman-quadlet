@@ -14,7 +14,11 @@ AutoUpdate=registry
 EnvironmentFile=cloudflare.env
 #Environment=TUNNEL_TOKEN=SECRET
 
+# Own network (internet: connection to Cloudflare).
 Network=cloudflare.network
+# One line per app published through the tunnel (dashboard route = http://<container>:<port>).
+Network=ntfy.network
+Network=rss.network
 
 Exec=tunnel --no-autoupdate run
 

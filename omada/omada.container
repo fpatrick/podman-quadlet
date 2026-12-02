@@ -19,8 +19,8 @@ Environment=SHOW_SERVER_LOGS=true
 Environment=SHOW_MONGODB_LOGS=false
 Environment=TZ=Europe/London
 
-Volume=/var/opt/containers/omada/data:/opt/tplink/EAPController/data:Z
-Volume=/var/opt/containers/omada/logs:/opt/tplink/EAPController/logs:Z
+Volume=/srv/containers/omada/data:/opt/tplink/EAPController/data
+Volume=/srv/containers/omada/logs:/opt/tplink/EAPController/logs
 
 
 PublishPort=8088:8088
@@ -30,6 +30,19 @@ PublishPort=27001:27001/udp
 PublishPort=29810:29810/udp
 PublishPort=29811-29816:29811-29816
 
+
+# Own network: DNS + internet; shared with nobody (every container needs one).
+Network=omada.network
+
+# Web address https://omada.home.example.com (Traefik): shared proxy network + these labels.
+# web.name = first part of the address; port = the app's port inside the container.
+Network=proxy.network
+Label=traefik.enable=true
+Label=web.name=omada
+Label=traefik.http.services.omada.loadbalancer.server.port=8043
+# The app speaks https with its own self-signed certificate.
+Label=traefik.http.services.omada.loadbalancer.server.scheme=https
+Label=traefik.http.services.omada.loadbalancer.serverstransport=selfsigned@file
 
 [Service]
 Restart=on-failure

@@ -5,8 +5,10 @@ After=network-online.target
 After=local-fs.target
 
 [Container]
+# Fixed name, so the other arr apps reach it as "sonarr" (was commented out).
 ContainerName=sonarr
 
+# Official hotio image; the unit can't load without it (was commented out, fixed 2026-11-29).
 Image=ghcr.io/hotio/sonarr
 
 AutoUpdate=registry
@@ -14,10 +16,10 @@ AutoUpdate=registry
 Environment=PUID=500
 Environment=PGID=500
 
-Volume=/var/opt/containers/sonarr:/config:Z
-Volume=/var/mnt/media/tvshows:/data/tvshows
-Volume=/var/mnt/media/kidstv:/data/kidstv
-Volume=/var/mnt/media/sabnzbd/tv:/data/sabnzbd/tv
+Volume=/srv/containers/sonarr:/config
+Volume=/mnt/media/tvshows:/data/tvshows
+Volume=/mnt/media/kidstv:/data/kidstv
+Volume=/mnt/media/sabnzbd/tv:/data/sabnzbd/tv
 
 
 Network=arr.network
@@ -27,8 +29,15 @@ PublishPort=8989:8989
 Label=homepage.group=Media
 Label=homepage.name=Sonarr
 Label=homepage.icon=sonarr.png
-Label=homepage.href=http://10.0.0.3:8989
+Label=homepage.href=http://SERVER_IP:8989
 Label=homepage.description="Automate TV shows"
+
+# Web address https://sonarr.home.example.com (Traefik): shared proxy network + these labels.
+# web.name = first part of the address; port = the app's port inside the container.
+Network=proxy.network
+Label=traefik.enable=true
+Label=web.name=sonarr
+Label=traefik.http.services.sonarr.loadbalancer.server.port=8989
 
 [Service]
 Restart=on-failure
@@ -36,4 +45,3 @@ TimeoutStartSec=90
 
 [Install]
 WantedBy=default.target
-

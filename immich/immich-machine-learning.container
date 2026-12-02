@@ -8,7 +8,7 @@ Description=Immich Machine Learning
 ContainerName=immich-machine-learning
 
 # Remember to update immich with same version
-Image=ghcr.io/immich-app/immich-machine-learning:v2.5.2
+Image=ghcr.io/immich-app/immich-machine-learning:v3.3.6
 
 Pod=immich.pod
 
@@ -16,7 +16,7 @@ AutoUpdate=registry
 
 EnvironmentFile=immich.env
 
-Volume=/var/opt/containers/immich-ml:/cache:Z
+Volume=/srv/containers/immich-ml:/cache
 
 [Service]
 Restart=on-failure

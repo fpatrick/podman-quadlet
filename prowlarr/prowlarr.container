@@ -5,14 +5,16 @@ After=network-online.target
 After=local-fs.target
 
 [Container]
+# Fixed name, so the other arr apps reach it as "prowlarr" (was commented out).
 ContainerName=prowlarr
 
+# Official hotio image; the unit can't load without it (was commented out, fixed 2026-11-29).
 Image=ghcr.io/hotio/prowlarr
 
 AutoUpdate=registry
 
-Volume=/var/opt/containers/prowlarr:/config:Z
-Volume=/var/mnt/media:/data:z
+Volume=/srv/containers/prowlarr:/config
+Volume=/mnt/media:/data
 
 Network=arr.network
 
@@ -21,8 +23,15 @@ PublishPort=9696:9696
 Label=homepage.group=Download
 Label=homepage.name=Prowlarr
 Label=homepage.icon=prowlarr.png
-Label=homepage.href=http://10.0.0.3:9696
+Label=homepage.href=http://SERVER_IP:9696
 Label=homepage.description="Manage indexers"
+
+# Web address https://prowlarr.home.example.com (Traefik): shared proxy network + these labels.
+# web.name = first part of the address; port = the app's port inside the container.
+Network=proxy.network
+Label=traefik.enable=true
+Label=web.name=prowlarr
+Label=traefik.http.services.prowlarr.loadbalancer.server.port=9696
 
 [Service]
 Restart=on-failure
@@ -30,4 +39,3 @@ TimeoutStartSec=90
 
 [Install]
 WantedBy=default.target
-

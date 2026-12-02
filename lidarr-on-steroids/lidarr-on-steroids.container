@@ -11,23 +11,30 @@ Image=docker.io/youegraillot/lidarr-on-steroids:latest
 
 AutoUpdate=registry
 
-Volume=/var/opt/containers/lidarr/config:/config:Z
-Volume=/var/opt/containers/lidarr/config_deemix:/config_deemix:Z
-Volume=/var/mnt/media/sabnzbd/tv:/data/sabnzbd/tv
-Volume=/var/mnt/media/music:/music
+Volume=/srv/containers/lidarr/config:/config
+Volume=/srv/containers/lidarr/config_deemix:/config_deemix
+Volume=/mnt/media/sabnzbd/tv:/data/sabnzbd/tv
+Volume=/mnt/media/music:/music
 
 # Lidarr web UI
-PublishPort=8686:8686 
+PublishPort=8686:8686
 # Deemix web UI
-PublishPort=6595:6595  
+PublishPort=6595:6595
 
 Network=arr.network
 
 Label=homepage.group=Media
 Label=homepage.name=Lidarr
 Label=homepage.icon=lidarr.png
-Label=homepage.href=http://10.0.0.3:8686
+Label=homepage.href=http://SERVER_IP:8686
 Label=homepage.description="Songs (Deemix on 6595)"
+
+# Web address https://lidarr-on-steroids.home.example.com (Traefik): shared proxy network + these labels.
+# web.name = first part of the address; port = the app's port inside the container.
+Network=proxy.network
+Label=traefik.enable=true
+Label=web.name=lidarr-on-steroids
+Label=traefik.http.services.lidarr-on-steroids.loadbalancer.server.port=8686
 
 [Service]
 Restart=on-failure
@@ -35,4 +42,3 @@ TimeoutStartSec=90
 
 #[Install]
 #WantedBy=default.target
-

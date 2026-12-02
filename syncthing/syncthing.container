@@ -11,9 +11,8 @@ Image=lscr.io/linuxserver/syncthing
 
 AutoUpdate=registry
 
-Volume=/var/opt/containers/syncthing:/config:Z
-Volume=/var/opt/obsidian:/ob-path:Z
-Volume=/var/opt/syncstuff:/stuff
+Volume=/srv/containers/syncthing:/config
+Volume=/srv/text/obsidian:/ob-path
 
 PublishPort=8384:8384
 PublishPort=22000:22000/tcp
@@ -27,8 +26,15 @@ Network=syncthing.network
 Label=homepage.group=Automation
 Label=homepage.name=Syncthing
 Label=homepage.icon=syncthing.png
-Label=homepage.href=http://10.0.0.3:8384
-Label=homepage.description=File synchronization tool
+Label=homepage.href=http://SERVER_IP:8384
+Label=homepage.description="File synchronization tool"
+
+# Web address https://syncthing.home.example.com (Traefik): shared proxy network + these labels.
+# web.name = first part of the address; port = the app's port inside the container.
+Network=proxy.network
+Label=traefik.enable=true
+Label=web.name=syncthing
+Label=traefik.http.services.syncthing.loadbalancer.server.port=8384
 
 [Service]
 Restart=on-failure

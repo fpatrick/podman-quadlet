@@ -12,15 +12,21 @@ AutoUpdate=registry
 
 EnvironmentFile=searxng.env
 Environment=SEARXNG_REDIS_URL=redis://redis-searxng
-Environment=SEARXNG_URL=http://10.0.0.3:3344
+Environment=SEARXNG_URL=http://SERVER_IP:3344
 
-Volume=/var/opt/containers/searxng:/etc/searxng:Z
+Volume=/srv/containers/searxng:/etc/searxng
 
 Label=homepage.group=Misc.
 Label=homepage.name=Searxng
 Label=homepage.icon=searxng.png
-Label=homepage.href=http://10.0.0.3:3344
+Label=homepage.href=http://SERVER_IP:3344
 Label=homepage.description='Search'
+
+# Web address https://search.home.example.com (Traefik). The pod joins the proxy network (searxng.pod).
+# web.name = first part of the address; port = the app's port inside the container.
+Label=traefik.enable=true
+Label=web.name=search
+Label=traefik.http.services.searxng.loadbalancer.server.port=8080
 
 [Service]
 Restart=on-failure

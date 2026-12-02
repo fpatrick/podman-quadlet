@@ -5,3 +5,6 @@ After=network-online.target
 [Pod]
 PodName=changedetection
 PublishPort=5000:5000
+
+# Shared network with Traefik (web address labels are on the app's .container).
+Network=proxy.network

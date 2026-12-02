@@ -11,7 +11,7 @@ Image=docker.io/santiagosayshey/profilarr:latest
 
 AutoUpdate=registry
 
-Volume=/var/opt/containers/profilarr:/config:Z
+Volume=/srv/containers/profilarr:/config
 
 Network=arr.network
 
@@ -20,8 +20,15 @@ PublishPort=6868:6868
 Label=homepage.group=Misc.
 Label=homepage.name=Profilarr
 Label=homepage.icon=profilarr.png
-Label=homepage.href=http://10.0.0.3:6868
+Label=homepage.href=http://SERVER_IP:6868
 Label=homepage.description="Media profiles for arrs"
+
+# Web address https://profilarr.home.example.com (Traefik): shared proxy network + these labels.
+# web.name = first part of the address; port = the app's port inside the container.
+Network=proxy.network
+Label=traefik.enable=true
+Label=web.name=profilarr
+Label=traefik.http.services.profilarr.loadbalancer.server.port=6868
 
 [Service]
 Restart=on-failure
@@ -29,4 +36,3 @@ TimeoutStartSec=90
 
 # [Install]
 # WantedBy=default.target
-

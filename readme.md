@@ -2,6 +2,8 @@
 
 This guide will help you get started with **Podman** and **Quadlet** in a simple, non-technical way. Scroll down for TEMPLATES for `.container`, `.network` and `.env` .
 
+**These files are my real setup:** a rootless Podman host on NixOS, without SELinux. Volumes have no `:Z`, data lives in `/srv/containers`, media in `/mnt`. On Fedora/SELinux hosts add `:Z` (folder used by one container) or `:z` (shared folder) to each `Volume=` line.
+
 **Did you know? You can use Cockpit or Portainer with podman**
 
 ## What is Quadlet?
@@ -88,6 +90,28 @@ To automatically update your containers:
 
 Another way is follow the Auto-update instructions, but don't activate the auto-update timer, instead run podman auto-update
 
+## Web address (Traefik)
+
+Every web app can get `https://<name>.home.example.com`. Traefik reads these lines from the app's own `.container` file; you never edit Traefik.
+
+```
+# Web address https://sonarr.home.example.com (Traefik): shared proxy network + these labels.
+Network=proxy.network
+Label=traefik.enable=true
+Label=web.name=sonarr
+Label=traefik.http.services.sonarr.loadbalancer.server.port=8989
+```
+
+- `web.name` = first part of the address (forgotten = the container name is used).
+- The port is the app's port **inside** the container (right side of `PublishPort=`), not the LAN port.
+- In a pod: `Network=proxy.network` goes in the `.pod`, the labels on the app's `.container`.
+- App with its own self-signed https (e.g. Omada): add
+  `Label=traefik.http.services.<name>.loadbalancer.server.scheme=https` and
+  `Label=traefik.http.services.<name>.loadbalancer.serverstransport=selfsigned@file`.
+- Remove the address: delete these lines. The route appears when the container starts and disappears when it stops.
+- Next.js apps (e.g. karakeep) in a pod only listen on the pod's first network: run them as separate containers instead of a pod.
+- Not a rootless container (root services, other machines): add it to Traefik's `dynamic/extras.yml` on the server.
+
 ## Example Templates
 
 #### In production use # Comments on top of the line (like below) and not in front!
@@ -173,3 +197,13 @@ ENVIROMENT_FIELD=your_secret_value # Add your custom variables here. Such as PGI
 ---
 
 That's it! You're ready to manage containers with Quadlet.
+
+## Keeping your domain and server IP out of git
+The files on disk hold your real values; git stores placeholders (`example.com`, `SERVER_IP`).
+`.gitattributes` turns on a filter named `private`. Define it once per clone (it lives in `.git/config`, which is never pushed):
+```
+git config filter.private.clean  "sed -E -e 's/your-domain\.tld/example.com/g' -e 's/\b<your-ip-escaped>\b/SERVER_IP/g'"
+git config filter.private.smudge "sed -E -e 's/example\.com/your-domain.tld/g' -e 's/\bSERVER_IP\b/<your-ip>/g'"
+git checkout -- .
+```
+Escape the dots in the IP (`192\.168\.1\.10`). Check before pushing: `git grep --cached your-domain` should find nothing.

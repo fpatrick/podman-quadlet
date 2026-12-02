@@ -1,0 +1,8 @@
+# Shared network between Traefik and the web part of each app.
+# An app joins it with Network=proxy.network; Traefik reaches the app's inner port here.
+# Databases and helpers stay on the app's own network and never join this one.
+[Network]
+# Name Traefik uses (--providers.docker.network=proxy); without it Podman names it systemd-proxy.
+NetworkName=proxy
+# Isolated: containers here can't reach other container networks (incl. their published ports).
+Options=isolate=true

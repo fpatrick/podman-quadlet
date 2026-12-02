@@ -13,9 +13,9 @@ Pod=plex.pod
 
 EnvironmentFile=plex.env
 #Environment=PLEX_TOKEN=SECRET
-Environment=PLEX_URL=http://10.0.0.3:32400
+Environment=PLEX_URL=http://SERVER_IP:32400
 
-Volume=/var/opt/containers/plexautolanguages:/config:Z
+Volume=/srv/containers/plexautolanguages:/config
 
 #HealthcheckCmd=["CMD", "pg_isready", "-U", "miniflux"]
 #HealthcheckInterval=10s

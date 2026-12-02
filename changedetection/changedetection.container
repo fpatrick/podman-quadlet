@@ -12,13 +12,19 @@ Pod=changedetection.pod
 
 Environment=PLAYWRIGHT_DRIVER_URL=ws://sockpuppetbrowser:3000
 
-Volume=/var/opt/containers/changedetection:/datastore:Z
+Volume=/srv/containers/changedetection:/datastore
 
 Label=homepage.group=Misc.
 Label=homepage.name="Change Detection"
 Label=homepage.icon=changedetection.png
-Label=homepage.href=http://10.0.0.3:5000
+Label=homepage.href=http://SERVER_IP:5000
 Label=homepage.description="Monitor prices"
+
+# Web address https://changedetection.home.example.com (Traefik). The pod joins the proxy network (changedetection.pod).
+# web.name = first part of the address; port = the app's port inside the container.
+Label=traefik.enable=true
+Label=web.name=changedetection
+Label=traefik.http.services.changedetection.loadbalancer.server.port=5000
 
 [Service]
 Restart=on-failure

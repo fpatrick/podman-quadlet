@@ -1,7 +1,8 @@
 [Unit]
 Description=Homepage Dashboard
-Requires=podman.socket
-After=podman.socket
+# Reads container list/status from the read-only socket-proxy (no Podman socket here).
+Wants=socket-proxy.service
+After=socket-proxy.service
 
 [Container]
 ContainerName=homepage
@@ -14,13 +15,19 @@ EnvironmentFile=homepage.env
 
 PublishPort=3000:3000
 
-Volume=/var/opt/containers/homepage:/app/config:Z
-Volume=/var/opt/containers/homepage/images:/app/public/images:Z
-Volume=/%t/podman/podman.sock:/run/podman/podman.sock:ro,z
+Volume=/srv/containers/homepage:/app/config
+Volume=/srv/containers/homepage/images:/app/public/images
 
-Network=arr.network
+# Own network (internet for icons/widgets) + private network to the socket proxy.
+Network=homepage.network
+Network=socket-proxy.network
 
-SecurityLabelDisable=true
+# Web address https://homepage.home.example.com (Traefik): shared proxy network + these labels.
+# web.name = first part of the address; port = the app's port inside the container.
+Network=proxy.network
+Label=traefik.enable=true
+Label=web.name=homepage
+Label=traefik.http.services.homepage.loadbalancer.server.port=3000
 
 [Service]
 Restart=on-failure

@@ -1,0 +1,49 @@
+# Read-only gate to core's Podman API, for homepage and Traefik.
+# Homepage and Traefik ask it "which containers exist / are they running / their labels"; everything else
+# (start, stop, exec, delete, images, networks...) is refused.
+# Reachable by containers in socket-proxy.network and, on 127.0.0.1:2375, by the server itself (Beszel).
+[Unit]
+Description=Read-only Podman API for homepage
+# The Podman API socket of user core (enabled by NixOS).
+Wants=podman.socket
+After=podman.socket
+
+[Container]
+ContainerName=socket-proxy
+Image=lscr.io/linuxserver/socket-proxy:latest
+AutoUpdate=registry
+
+# Allowed (read-only): list containers + state + stats (homepage, Beszel), image details, ping, version.
+Environment=CONTAINERS=1
+Environment=PING=1
+Environment=VERSION=1
+# Read-only image details (name, version, size) for Beszel; no image changes (POST=0).
+Environment=IMAGES=1
+# Refused: any change (POST).
+Environment=POST=0
+# Live event stream (read-only): Traefik adds/removes routes the moment a container starts/stops.
+Environment=EVENTS=1
+Environment=TZ=Europe/Dublin
+
+# core's Podman socket, read-only file mount (the API limits come from the env above).
+Volume=%t/podman/podman.sock:/var/run/docker.sock:ro
+# Run as nobody inside, mapped to core outside so it can open core's socket (linuxserver docs, rootless Podman).
+UserNS=keep-id:uid=65534,gid=65534
+User=65534:65534
+# Hardening: read-only filesystem except /run, no extra privileges, no capabilities.
+ReadOnly=true
+Tmpfs=/run:rw,mode=1777
+NoNewPrivileges=true
+DropCapability=ALL
+
+# Private network shared only with homepage and Traefik (no internet, no other containers).
+Network=socket-proxy.network
+# Server-only port (127.0.0.1) for the Beszel agent (container stats). Not reachable from the LAN.
+PublishPort=127.0.0.1:2375:2375
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=300
+
+[Install]
+WantedBy=default.target

@@ -8,6 +8,8 @@ After=local-fs.target
 PodName=searxng
 PublishPort=3344:8080
 Network=searxng.network
+# Shared network with Traefik (web address labels are on the app's .container).
+Network=proxy.network
 
 [Install]
 WantedBy=default.target

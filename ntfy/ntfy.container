@@ -12,7 +12,7 @@ Image=docker.io/binwiederhier/ntfy:v2.11.0
 AutoUpdate=registry
 
 Environment=TZ=Europe/Dublin
-Environment=NTFY_BASE_URL=https://ntfy.nerdon.eu
+Environment=NTFY_BASE_URL=https://ntfy.example.com
 Environment=NTFY_CACHE_FILE=/var/lib/ntfy/cache.db
 Environment=NTFY_AUTH_FILE=/var/lib/ntfy/auth.db
 Environment=NTFY_AUTH_DEFAULT_ACCESS=deny-all
@@ -24,7 +24,7 @@ Environment=NTFY_UPSTREAM_BASE_URL=https://ntfy.sh
 # Webgui
 #Environment=NTFY_WEB_ROOT=disable
 
-Volume=/var/opt/containers/ntfy:/var/lib/ntfy
+Volume=/srv/containers/ntfy:/var/lib/ntfy
 
 Network=ntfy.network
 
@@ -41,8 +41,15 @@ HealthRetries=3
 Label=homepage.group=RSS/Feed
 Label=homepage.name=ntfy
 Label=homepage.icon=ntfy.png
-Label=homepage.href=http://10.0.0.3:8289
+Label=homepage.href=http://SERVER_IP:8289
 Label=homepage.description="Notification feed"
+
+# Web address https://ntfy.home.example.com (Traefik): shared proxy network + these labels.
+# web.name = first part of the address; port = the app's port inside the container.
+Network=proxy.network
+Label=traefik.enable=true
+Label=web.name=ntfy
+Label=traefik.http.services.ntfy.loadbalancer.server.port=80
 
 [Service]
 Restart=on-failure

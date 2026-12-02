@@ -7,7 +7,7 @@ Description=Immich redis
 [Container]
 ContainerName=redis
 
-Image=docker.io/redis:6.2-alpine
+Image=docker.io/valkey/valkey:9
 
 Pod=immich.pod
 

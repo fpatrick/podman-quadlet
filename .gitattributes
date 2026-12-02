@@ -1,0 +1,5 @@
+# Swap private values (domain, server IP) for placeholders on commit and back on checkout.
+# Filter "private" is set in .git/config of each clone (see readme).
+* filter=private
+.gitattributes -filter
+.gitignore -filter

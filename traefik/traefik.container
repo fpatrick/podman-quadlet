@@ -1,0 +1,96 @@
+[Unit]
+Description=Reverse proxy
+Wants=network-online.target
+After=network-online.target
+After=local-fs.target
+
+[Container]
+ContainerName=traefik
+# v3 = newest Traefik 3.x: auto-updates stay on, but never a jump to a new major version with breaking changes.
+Image=docker.io/library/traefik:v3
+AutoUpdate=registry
+
+Environment=TZ=Europe/Dublin
+# CF_DNS_API_TOKEN = Cloudflare API token (Zone > DNS > Edit, zone example.com only)
+EnvironmentFile=traefik.env
+
+# Routes for what is not a rootless container (Proxmox, root services): dynamic/extras.yml (Confstruct edits it). Traefik watches it.
+Volume=/srv/containers/traefik/dynamic:/etc/traefik/dynamic:ro
+# Let's Encrypt account + wildcard certificate (acme.json)
+Volume=/srv/containers/traefik/letsencrypt:/letsencrypt
+# Dashboard login (user:hash), made by you; no file = no access
+Volume=/srv/containers/traefik/auth:/etc/traefik/auth:ro
+
+# Own network (internet: certificates via Cloudflare DNS).
+Network=traefik.network
+# Shared network with every web app (they join it with Network=proxy.network).
+Network=proxy.network
+# Private network to the read-only socket-proxy (Traefik reads container labels there).
+Network=socket-proxy.network
+
+# Rootless can't bind 80/443 on the host (sysctl limit kept on purpose):
+# the server's firewalld forwards 80 -> 8780 and 443 -> 8743.
+PublishPort=8780:80
+PublishPort=8743:443
+
+# Hardening: no root privileges beyond binding its own ports, read-only filesystem
+NoNewPrivileges=true
+DropCapability=ALL
+AddCapability=NET_BIND_SERVICE
+ReadOnly=true
+
+# Static config. http -> https; one wildcard certificate *.home.example.com via Cloudflare DNS.
+# Own propagation check off: the router sends all LAN DNS to AdGuard (LAN-force-DNS), which
+# can't see the challenge record; Let's Encrypt checks Cloudflare from outside after 60 s.
+# No update checks or usage stats sent out. Dashboard: labels below.
+# Docker provider = routes from container labels (Traefik docs, "Docker provider"):
+#   endpoint: ask Podman through the read-only socket-proxy, never the raw socket.
+#   exposedByDefault=false: only containers with Label=traefik.enable=true get a route.
+#   network=proxy: reach apps over the shared proxy network (apps sit on several networks).
+#   defaultRule: address = <web.name label>.home.example.com, else <container name>.home.example.com.
+# websecure.asDefault: routes without their own entry point are https only (http still redirects).
+# global.aliasHeadersStrategy=delete (2026-11-29, Traefik 3.7.12+): drops request headers whose name has
+#   characters other than letters, digits or dash (X_Auth_User, X.Auth.User). Apps (PHP, NGINX, WSGI) read those
+#   as X-Auth-User, so a client could fake headers Traefik sets. Silences the startup warning. Undo: remove the line.
+Exec=--global.checknewversion=false \
+  --global.sendanonymoususage=false \
+  --global.aliasHeadersStrategy=delete \
+  --log.level=INFO \
+  --api.dashboard=true \
+  --providers.docker.endpoint=tcp://socket-proxy:2375 \
+  --providers.docker.exposedByDefault=false \
+  --providers.docker.network=proxy \
+  '--providers.docker.defaultRule=Host(`{{ or (index .Labels "web.name") (normalize .Name) }}.home.example.com`)' \
+  --providers.file.directory=/etc/traefik/dynamic \
+  --providers.file.watch=true \
+  --entrypoints.web.address=:80 \
+  --entrypoints.web.http.redirections.entrypoint.to=websecure \
+  --entrypoints.web.http.redirections.entrypoint.scheme=https \
+  --entrypoints.websecure.address=:443 \
+  --entrypoints.websecure.asDefault=true \
+  --entrypoints.websecure.http.tls.certresolver=letsencrypt \
+  --entrypoints.websecure.http.tls.domains[0].main=*.home.example.com \
+  --certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json \
+  --certificatesresolvers.letsencrypt.acme.dnschallenge.provider=cloudflare \
+  --certificatesresolvers.letsencrypt.acme.dnschallenge.propagation.disableChecks=true \
+  --certificatesresolvers.letsencrypt.acme.dnschallenge.propagation.delayBeforeChecks=60s
+
+Label=homepage.group=Network
+Label=homepage.name=Traefik
+Label=homepage.icon=traefik.png
+Label=homepage.href=https://traefik.home.example.com
+Label=homepage.description="Reverse proxy"
+
+# Dashboard at https://traefik.home.example.com (Traefik docs, "API & Dashboard"), login from auth/dashboard.users.
+Label=traefik.enable=true
+Label=traefik.http.routers.dashboard.rule=Host(`traefik.home.example.com`)
+Label=traefik.http.routers.dashboard.service=api@internal
+Label=traefik.http.routers.dashboard.middlewares=dashboard-auth
+Label=traefik.http.middlewares.dashboard-auth.basicauth.usersfile=/etc/traefik/auth/dashboard.users
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

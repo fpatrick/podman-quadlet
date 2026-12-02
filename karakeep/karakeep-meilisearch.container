@@ -4,9 +4,10 @@ Description=Karakeep requirement
 [Container]
 ContainerName=karakeep-meilisearch
 
-Image=docker.io/getmeili/meilisearch:v1.11.1
+Image=docker.io/getmeili/meilisearch:v1.41.0
 
-Pod=karakeep.pod
+# Own private network with the other karakeep containers (reached by name).
+Network=karakeep.network
 
 AutoUpdate=registry
 
@@ -14,5 +15,11 @@ EnvironmentFile=karakeep.env
 #Environment=MEILI_MASTER_KEY=SECRET
 Environment=MEILI_NO_ANALYTICS=true
 
-Volume=/var/opt/containers/karakeep-meilisearch:/meili_data:Z
+Volume=/srv/containers/karakeep-meilisearch:/meili_data
 
+[Service]
+Restart=on-failure
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

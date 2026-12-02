@@ -1,7 +1,9 @@
 **/*.env
-**/*.network
 kopia/kopia.container
 kopia-photos/kopia-photos.container
 sabnzbd/*
 nzbget/*
 wg-easy/wg-easy.container
+# Retired services (Confstruct moves them here) and scratch services
+old/
+test/

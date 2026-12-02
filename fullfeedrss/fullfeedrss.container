@@ -14,7 +14,7 @@ AutoUpdate=registry
 EnvironmentFile=fullfeedrss.env
 #Environment=FTR_ADMIN_PASSWORD=SECRET
 
-Volume=/var/opt/containers/fullfeedrss:/var/www/html/cache/rss:Z
+Volume=/srv/containers/fullfeedrss:/var/www/html/cache/rss
 
 Network=rss.network
 
@@ -23,8 +23,15 @@ PublishPort=8991:80
 Label=homepage.group=RSS/Feed
 Label=homepage.name=FullFeed-RSS
 Label=homepage.icon=mdi-alpha-f-box-outline
-Label=homepage.href=http://10.0.0.3:8991
-Label=homepage.description=Convert text to RSS
+Label=homepage.href=http://SERVER_IP:8991
+Label=homepage.description="Convert text to RSS"
+
+# Web address https://fullfeedrss.home.example.com (Traefik): shared proxy network + these labels.
+# web.name = first part of the address; port = the app's port inside the container.
+Network=proxy.network
+Label=traefik.enable=true
+Label=web.name=fullfeedrss
+Label=traefik.http.services.fullfeedrss.loadbalancer.server.port=80
 
 [Service]
 Restart=on-failure

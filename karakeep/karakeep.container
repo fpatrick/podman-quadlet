@@ -1,29 +1,49 @@
 [Unit]
 Description=Bookmark Manager
 
+# Start search and browser first (they used to be one pod).
+Wants=karakeep-meilisearch.service karakeep-chrome.service
+After=karakeep-meilisearch.service karakeep-chrome.service
+
 [Container]
 ContainerName=karakeep
 
-Image=ghcr.io/karakeep-app/karakeep:0.23.2
+Image=ghcr.io/karakeep-app/karakeep:0.31.0
 
-Pod=karakeep.pod
+# Own private network with the other karakeep containers (reached by name).
+Network=karakeep.network
+PublishPort=3095:3000
 
 AutoUpdate=registry
 
 EnvironmentFile=karakeep.env
 #Environment=NEXTAUTH_SECRET=SECRET
 #Environment=MEILI_MASTER_KEY=SECRET
+# Search and the crawler's browser, by container name on karakeep.network.
 Environment=MEILI_ADDR=http://karakeep-meilisearch:7700
 Environment=BROWSER_WEB_URL=http://karakeep-chrome:9222
 Environment=DATA_DIR=/data
-Environment=NEXTAUTH_URL=http://10.0.0.3:3095
+Environment=NEXTAUTH_URL=http://SERVER_IP:3095
 #Environment=OPENAI_API_KEY=
 
-Volume=/var/opt/containers/karakeep:/data:Z
+Volume=/srv/containers/karakeep:/data
 
 Label=homepage.group=Misc.
 Label=homepage.name=Karakeep
-Label=homepage.icon=hoarder.png
-Label=homepage.href=http://10.0.0.3:3095
+Label=homepage.icon=karakeep.png
+Label=homepage.href=http://SERVER_IP:3095
 Label=homepage.description="Bookmark Manager"
 
+# Web address https://karakeep.home.example.com (Traefik): shared proxy network + these labels.
+# web.name = first part of the address; port = the app's port inside the container.
+Network=proxy.network
+Label=traefik.enable=true
+Label=web.name=karakeep
+Label=traefik.http.services.karakeep.loadbalancer.server.port=3000
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

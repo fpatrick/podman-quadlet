@@ -11,8 +11,8 @@ Image=docker.io/deluan/navidrome:latest
 
 AutoUpdate=registry
 
-Volume=/var/opt/containers/navidrome:/data:Z
-Volume=/var/mnt/media/music:/music:ro
+Volume=/srv/containers/navidrome:/data
+Volume=/mnt/media/music:/music:ro
 
 #Network=navidrome.network
 
@@ -21,11 +21,19 @@ PublishPort=4533:4533
 Label=homepage.group=Media
 Label=homepage.name=Navidrome
 Label=homepage.icon=navidrome.png
-Label=homepage.href=http://10.0.0.3:4533
+Label=homepage.href=http://SERVER_IP:4533
 Label=homepage.description="Manage Music"
+
+# Own network: DNS + internet; shared with nobody (every container needs one).
+Network=navidrome.network
+
+# Web address https://navidrome.home.example.com (Traefik): shared proxy network + these labels.
+# web.name = first part of the address; port = the app's port inside the container.
+Network=proxy.network
+Label=traefik.enable=true
+Label=web.name=navidrome
+Label=traefik.http.services.navidrome.loadbalancer.server.port=4533
 
 [Service]
 Restart=on-failure
 TimeoutStartSec=90
-
-

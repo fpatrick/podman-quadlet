@@ -1,0 +1,38 @@
+[Unit]
+Description=quifin
+Wants=network-online.target
+After=network-online.target
+After=local-fs.target
+
+[Container]
+ContainerName=quifin
+
+Image=ghcr.io/fpatrick/quifin:v1.0.0.4
+
+AutoUpdate=registry
+
+Volume=/srv/containers/quifin:/data:U
+
+PublishPort=9173:3000
+
+Network=quifin.network
+
+Label=homepage.group=Misc.
+Label=homepage.name=QuiFin
+Label=homepage.icon=finance.png
+Label=homepage.href=http://SERVER_IP:9173
+Label=homepage.description="Quick Finances"
+
+# Web address https://quifin.home.example.com (Traefik): shared proxy network + these labels.
+# web.name = first part of the address; port = the app's port inside the container.
+Network=proxy.network
+Label=traefik.enable=true
+Label=web.name=quifin
+Label=traefik.http.services.quifin.loadbalancer.server.port=3000
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

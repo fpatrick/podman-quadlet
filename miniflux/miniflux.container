@@ -1,7 +1,7 @@
 [Unit]
 Description=Minimalist RSS reader
-Wants=miniflux-db.service 
-After=miniflux-db.service 
+Wants=miniflux-db.service
+After=miniflux-db.service
 
 [Container]
 ContainerName=miniflux
@@ -16,6 +16,7 @@ EnvironmentFile=miniflux.env
 #Environment=ADMIN_PASSWORD=SECRET
 Environment=RUN_MIGRATIONS=1
 Environment=CREATE_ADMIN=1
+Environment=FETCHER_ALLOW_PRIVATE_NETWORKS=1
 
 Network=rss.network
 
@@ -24,8 +25,15 @@ PublishPort=8131:8080
 Label=homepage.group=RSS/Feed
 Label=homepage.name=Miniflux
 Label=homepage.icon=miniflux.png
-Label=homepage.href=http://10.0.0.3:8131
-Label=homepage.description=Minimalist RSS reader
+Label=homepage.href=http://SERVER_IP:8131
+Label=homepage.description="Minimalist RSS reader"
+
+# Web address https://miniflux.home.example.com (Traefik): shared proxy network + these labels.
+# web.name = first part of the address; port = the app's port inside the container.
+Network=proxy.network
+Label=traefik.enable=true
+Label=web.name=miniflux
+Label=traefik.http.services.miniflux.loadbalancer.server.port=8080
 
 [Service]
 Restart=on-failure
@@ -33,4 +41,3 @@ TimeoutStartSec=900
 
 [Install]
 WantedBy=default.target
-

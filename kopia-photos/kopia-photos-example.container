@@ -13,9 +13,9 @@ AutoUpdate=registry
 
 EnvironmentFile=kopia-photos.env
 
-Volume=/kopia-photos/config/:/app/config:Z
-Volume=/kopia-photos/cache/:/app/cache:Z
-Volume=/kopia-photos/logs/:/app/logs:Z
+Volume=/kopia-photos/config/:/app/config
+Volume=/kopia-photos/cache/:/app/cache
+Volume=/kopia-photos/logs/:/app/logs
 Volume=/PATH/TO/RCLONE:/app/rclone:ro
 Volume=/PATH/TO/BACKUP:/BACKUPFOLDER:ro
 
@@ -24,7 +24,6 @@ PublishPort=YOURPORT:51515
 
 Exec=server start --disable-csrf-token-checks --insecure --address=0.0.0.0:PORT --server-username=USERNAME--server-password=PASSWORD
 
-SecurityLabelDisable=true
 
 Label=homepage.group=Automation
 Label=homepage.name=Kopia-Photos

@@ -1,0 +1,4 @@
+[Network]
+# Isolated: containers here can't reach other container networks (incl. their published ports).
+Options=isolate=true
+Label=app=karakeep

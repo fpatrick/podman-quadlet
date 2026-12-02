@@ -1,0 +1,40 @@
+[Unit]
+Description=Manage spool filaments
+Wants=network-online.target
+After=network-online.target
+After=local-fs.target
+
+[Container]
+ContainerName=spoolman
+
+Image=ghcr.io/donkie/spoolman:latest
+
+AutoUpdate=registry
+
+Volume=/srv/containers/spoolman:/home/app/.local/share/spoolman
+
+
+PublishPort=7912:8000
+
+Label=homepage.group=Misc.
+Label=homepage.name=Spoolman
+Label=homepage.icon=spoolman.png
+Label=homepage.href=http://SERVER_IP:7912
+Label=homepage.description="Manage filaments spool"
+
+# Own network: DNS + internet; shared with nobody (every container needs one).
+Network=spoolman.network
+
+# Web address https://spoolman.home.example.com (Traefik): shared proxy network + these labels.
+# web.name = first part of the address; port = the app's port inside the container.
+Network=proxy.network
+Label=traefik.enable=true
+Label=web.name=spoolman
+Label=traefik.http.services.spoolman.loadbalancer.server.port=8000
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=90
+
+[Install]
+WantedBy=default.target

@@ -11,7 +11,7 @@ Image=ghcr.io/maintainerr/maintainerr:latest
 
 AutoUpdate=registry
 
-Volume=/var/opt/containers/maintainerr:/opt/data:Z
+Volume=/srv/containers/maintainerr:/opt/data
 
 Network=arr.network
 
@@ -19,9 +19,16 @@ PublishPort=6246:6246
 
 Label=homepage.group=Automation
 Label=homepage.name=Maintainerr
-Label=homepage.icon=mdi-size-m 
-Label=homepage.href=http://10.0.0.3:6246
-Label=homepage.description=Auto delete watched media
+Label=homepage.icon=mdi-size-m
+Label=homepage.href=http://SERVER_IP:6246
+Label=homepage.description="Auto delete watched media"
+
+# Web address https://maintainerr.home.example.com (Traefik): shared proxy network + these labels.
+# web.name = first part of the address; port = the app's port inside the container.
+Network=proxy.network
+Label=traefik.enable=true
+Label=web.name=maintainerr
+Label=traefik.http.services.maintainerr.loadbalancer.server.port=6246
 
 [Service]
 Restart=on-failure
